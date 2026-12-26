@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DevOps Task Manager</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>DevOps Task Manager</h1>
+        <p>Organize your work. Track your progress.</p>
+    </header>
+
+    <!-- Statistics -->
+    <section class="stats">
+
+        <div class="card">
+            <h3>Total Tasks</h3>
+            <h2>{{ total }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Completed</h3>
+            <h2>{{ completed }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Pending</h3>
+            <h2>{{ pending }}</h2>
+        </div>
+
+    </section>
+
+    <!-- Add Task -->
+
+<form action="/add" method="POST" class="task-form">
+
+    <input
+        type="text"
+        name="title"
+        placeholder="Enter your task..."
+        maxlength="200"
+        required
+    >
+
+    <select name="priority">
+        <option value="Low">Low Priority</option>
+        <option value="Medium" selected>Medium Priority</option>
+        <option value="High">High Priority</option>
+    </select>
+
+    <input
+        type="date"
+        name="due_date"
+    >
+
+    <button type="submit">Add Task</button>
+
+</form>
+
+<!-- Search and Filter -->
+<form action="/" method="GET" class="filter-form">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Search tasks..."
+        value="{{ search }}"
+    >
+
+    <select name="status">
+
+        <option value="all"
+            {% if status == 'all' %}selected{% endif %}>
+            All Tasks
+        </option>
+
+        <option value="pending"
+            {% if status == 'pending' %}selected{% endif %}>
+            Pending
+        </option>
+
+        <option value="completed"
+            {% if status == 'completed' %}selected{% endif %}>
+            Completed
+        </option>
+
+    </select>
+
+    <button type="submit">Search / Filter</button>
+
+</form>
+
+        <h2>My Tasks</h2>
+
+        <!-- Display tasks -->
+        {% for task in tasks %}
+
+            <div class="task">
+
+                <div>
+    <span class="{% if task.completed %}completed{% endif %}">
+        {{ task.title }}
+    </span>
+
+    <small>
+        Priority: {{ task.priority }}
+    </small>
+
+    {% if task.due_date %}
+        <small>Due: {{ task.due_date }}</small>
+    {% endif %}
+</div>
+
+                <div class="actions">
+
+<details>
+    <summary>Edit task</summary>
+
+   <form action="{{ url_for('edit_task', task_id=task.id) }}" method="POST">
+
+        <input
+            type="text"
+            name="title"
+            value="{{ task.title }}"
+            maxlength="200"
+            required
+        >
+
+        <select name="priority">
+
+            <option value="Low"
+                {% if task.priority == 'Low' %}selected{% endif %}>
+                Low
+            </option>
+
+            <option value="Medium"
+                {% if task.priority == 'Medium' %}selected{% endif %}>
+                Medium
+            </option>
+
+            <option value="High"
+                {% if task.priority == 'High' %}selected{% endif %}>
+                High
+            </option>
+
+        </select>
+
+        <input
+            type="date"
+            name="due_date"
+            value="{{ task.due_date or '' }}"
+        >
+
+        <button type="submit">Save Changes</button>
+
+    </form>
+</details>
+
+
+                    {% if not task.completed %}
+
+                    <form action="/complete/{{ task.id }}" method="POST">
+                        <button type="submit" class="complete-btn">
+                            Complete
+                        </button>
+                    </form>
+
+                    {% else %}
+
+                    <span class="completed-label">Done</span>
+
+                    {% endif %}
+
+                    <form action="/delete/{{ task.id }}" method="POST">
+                        <button type="submit" class="delete-btn">
+                            Delete
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <p class="empty">No tasks yet. Add your first task!</p>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+</body>
+</html>
