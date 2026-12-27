@@ -1,15 +1,24 @@
 
 from flask import Flask, render_template, request, redirect, url_for
 import sqlite3
+import os
 
 app = Flask(__name__)
 
 # Database connection
+# Database connection
 def get_db_connection():
-    conn = sqlite3.connect("tasks.db")
-    conn.row_factory = sqlite3.Row
-    return conn
+    db_path = os.getenv("DATABASE_PATH", "tasks.db")
 
+    db_directory = os.path.dirname(db_path)
+
+    if db_directory:
+        os.makedirs(db_directory, exist_ok=True)
+
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+
+    return conn
 
 # Create database and table
 
@@ -178,6 +187,7 @@ def edit_task(task_id):
         conn.close()
 
     return redirect(url_for("home"))
+
 if __name__ == "__main__":
     init_db()
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=False)

@@ -1,0 +1,14 @@
+
+services:
+  web:
+    build: .
+    container_name: task-manager-compose
+    ports:
+      - "5002:5000"
+    environment:
+      DATABASE_PATH: /data/tasks.db
+    volumes:
+      - task-data:/data
+
+volumes:
+  task-data:
